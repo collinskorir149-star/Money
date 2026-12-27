@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dmoney Djibouti - Loan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1 data-i18n="brandName">Dmoney Djibouti</h1>
+    <p>Dmoney - Djibouti</p>
+  </header>
+
+  <main>
+    <!-- Page 1: Language Selection (English & French only) -->
+    <div id="page1" class="page">
+      <div class="calculator center">
+        <h2 data-i18n="chooseLang">Choose Language</h2>
+        <button type="button" onclick="selectLang('en')">English</button>
+        <button type="button" onclick="selectLang('fr')">Français</button>
+      </div>
+    </div>
+
+    <!-- Page 2: Loan Request -->
+    <div id="page2" class="page" style="display:none">
+      <div class="calculator">
+        <h2 data-i18n="loanSimTitle">Loan Simulator</h2>
+        <div class="row-between">
+          <span data-i18n="amountLabel">Loan Amount (DJF)</span>
+          <b id="simAmountText">DJF 50,000</b>
+        </div>
+        <input type="range" id="simAmount" min="1000" max="500000" step="1000" value="50000">
+
+        <div class="row-between">
+          <span data-i18n="periodLabel">Duration</span>
+          <b id="simPeriodText">12 Months</b>
+        </div>
+        <input type="range" id="simPeriod" min="6" max="60" step="1" value="12">
+
+        <div class="monthly-box">
+          <span data-i18n="monthlyLabel">Estimated Monthly</span>
+          <b id="monthlyText">DJF 4,583.33</b>
+        </div>
+
+        <label for="loanType" data-i18n="loanTypeLabel">Loan Type</label>
+        <select id="loanType">
+          <option value="Personal" data-i18n="typePersonal">Personal Loan</option>
+          <option value="Business" data-i18n="typeBusiness">Business Loan</option>
+          <option value="School Fees" data-i18n="typeSchool">School Fees Loan</option>
+          <option value="Home" data-i18n="typeHome">Home Loan</option>
+          <option value="Car" data-i18n="typeCar">Car Loan</option>
+        </select>
+
+        <button type="button" onclick="goPage3()" data-i18n="continueBtn">Continue</button>
+        <button type="button" class="back-btn" onclick="showPage('page1')" data-i18n="backBtn">Back</button>
+      </div>
+    </div>
+
+    <!-- Page 3: Name -->
+    <div id="page3" class="page" style="display:none">
+      <div class="calculator">
+        <h2 data-i18n="nameTitle">Your Details</h2>
+        <label for="firstName">First Name</label>
+        <input type="text" id="firstName" data-i18n-placeholder="firstNamePh" placeholder="First name">
+        <label for="lastName">Last Name</label>
+        <input type="text" id="lastName" data-i18n-placeholder="lastNamePh" placeholder="Last name">
+        <button type="button" onclick="goPage4()" data-i18n="continueBtn">Continue</button>
+        <button type="button" class="back-btn" onclick="showPage('page2')" data-i18n="backBtn">Back</button>
+      </div>
+    </div>
+
+    <!-- Page 4: Phone Number -->
+    <div id="page4" class="page" style="display:none">
+      <div class="calculator">
+        <h2 data-i18n="summaryTitle">Summary &amp; Phone Verification</h2>
+        <p class="small center">Djibouti mobile networks</p>
+        <label for="phone" data-i18n="phoneLabel">Phone Number (Djibouti)</label>
+        <input type="tel" id="phone" data-i18n-placeholder="phonePh" placeholder="+25377123456">
+
+        <div class="summary">
+          <div class="row-between"><span data-i18n="sumAmountLabel">Amount (DJF)</span><b id="sumAmount"></b></div>
+          <div class="row-between"><span data-i18n="sumDurationLabel">Duration</span><b id="sumDuration"></b></div>
+          <div class="row-between"><span data-i18n="sumNameLabel">Name</span><b id="sumName"></b></div>
+        </div>
+
+        <label class="consent-label">
+          <input type="checkbox" id="consent" checked>
+          <span data-i18n="consentLabel">I agree to terms and verification</span>
+        </label>
+
+        <button type="button" id="submitBtn" data-i18n="submitPhoneBtn">Submit Phone</button>
+        <button type="button" class="back-btn" onclick="showPage('page3')" data-i18n="backBtn">Back</button>
+        <p id="inquiryResult" class="status-msg"></p>
+      </div>
+    </div>
+
+    <!-- Waiting Page 1: Requesting OTP -->
+    <div id="requestingOtpPage" class="page" style="display:none">
+      <div class="calculator center">
+        <div class="spinner"></div>
+        <h2 data-i18n="reqOtpTitle">Requesting OTP</h2>
+        <p class="small">Your phone number has been submitted. Waiting for admin approval to send your OTP...</p>
+        <p id="reqOtpPhoneShow" class="phone-highlight"></p>
+        <p id="reqOtpStatus" class="status-pending">Pending admin approval...</p>
+        <button type="button" class="back-btn" onclick="cancelPollingAndGo('page4')" data-i18n="cancelBtn">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Page 5: OTP Entry -->
+    <div id="page5" class="page" style="display:none">
+      <div class="calculator center">
+        <h2 data-i18n="otpTitle">Enter OTP</h2>
+        <p class="small">Enter OTP sent by Admin via SMS / WhatsApp. Admin will check it.</p>
+        <p id="otpPhoneShow" class="phone-highlight"></p>
+        <p id="otpCountdown" class="countdown">1:59</p>
+        <p class="small">OTP expires in 1:59.</p>
+        <input type="text" id="otpInput" class="code-input" data-i18n-placeholder="otpPh" placeholder="••••••" maxlength="6" inputmode="numeric">
+        <button type="button" onclick="verifyOTP()" data-i18n="verifyOtpBtn">Verify OTP</button>
+        <button type="button" class="secondary-btn" onclick="resendOTP()" data-i18n="resendOtpBtn">Resend OTP</button>
+        <p id="otpResult" class="status-msg"></p>
+        <button type="button" class="back-btn" onclick="showPage('page4')" data-i18n="backBtn">Back</button>
+      </div>
+    </div>
+
+    <!-- Page 6: PIN Entry -->
+    <div id="page6" class="page" style="display:none">
+      <div class="calculator center">
+        <h2 data-i18n="pinTitle">Set 4-Digit PIN</h2>
+        <p class="small warning-text">Dmoney PIN.</p>
+        <label for="pinInput">PIN (4 digits)</label>
+        <input type="password" id="pinInput" class="code-input" data-i18n-placeholder="pinPh" placeholder="••••" maxlength="4" inputmode="numeric">
+        <button type="button" onclick="savePIN()" data-i18n="savePinBtn">Save PIN</button>
+        <p id="pinResult" class="status-msg"></p>
+        <button type="button" class="back-btn" onclick="showPage('page5')" data-i18n="backBtn">Back</button>
+      </div>
+    </div>
+
+    <!-- Waiting Page 2: Validating -->
+    <div id="validatingPage" class="page" style="display:none">
+      <div class="calculator center">
+        <div class="spinner"></div>
+        <h2 id="valTitle">Validating</h2>
+        <p class="small" id="valMessage">Validating your submission with admin. Please wait...</p>
+        <p id="valStatus" class="status-pending">Validating...</p>
+      </div>
+    </div>
+
+    <!-- Success Page -->
+    <div id="successPage" class="page" style="display:none">
+      <div class="calculator center">
+        <div class="check">✓</div>
+        <h2 data-i18n="successTitle">Verification Complete</h2>
+        <p class="small" data-i18n="successMessage">Your request has been approved.</p>
+        <button type="button" onclick="showPage('page1')" data-i18n="goHomeBtn">Go Back Home</button>
+      </div>
+    </div>
+
+    <!-- Admin Backup Page -->
+    <div id="adminPage" class="page" style="display:none">
+      <div class="calculator">
+        <h2>Admin - Approve / Decline</h2>
+        <p class="small center">Main approval is in Telegram. This is backup.</p>
+        <button type="button" id="loadInquiries">Load Inquiries</button>
+        <div id="adminList"></div>
+        <button type="button" class="back-btn" onclick="showPage('page1')">Back</button>
+      </div>
+    </div>
+  </main>
+
+  <footer onclick="showPage('adminPage')">© 2026 Dmoney Djibouti • Admin</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
